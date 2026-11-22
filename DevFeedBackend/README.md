@@ -34,6 +34,34 @@ dotnet build
 dotnet run
 ```
 
+## Integration tests (E2E)
+
+Testes de integração da API (xUnit + `WebApplicationFactory`, SQLite temporário):
+
+```
+cd DevFeedBackend.IntegrationTests
+dotnet test --configuration Release
+```
+
+No monorepo `flutter-apps`: `./flutter-backend-e2e.sh test dev-feed` (só .NET) ou `./flutter-backend-e2e.sh smoke dev-feed` (container + HTTP).
+
+## Run with Kiri (Docker)
+
+Com o [Kiri](https://kiri.dev) ativo (no Linux: `sudo kiri daemon` ou app aberto), na pasta deste backend:
+
+```
+kiri compose build
+kiri compose up -d
+```
+
+Ou a partir da raiz do monorepo `flutter-apps`: `./flutter-backend-kiri.sh up dev-feed`.
+
+O SQLite persiste no volume Docker; ambiente `Development` (Scalar/OpenAPI habilitados). Portas no host permanecem as mesmas abaixo.
+
+Para encerrar: `kiri compose down` ou `./flutter-backend-kiri.sh down dev-feed`.
+
+Opcional: `Jwt__Key` e demais chaves podem ser sobrescritas via `environment` no `compose.yaml`.
+
 ## Accessing
 
 API: http://localhost:5209/api/v1 · OpenAPI: http://localhost:5209/openapi/v1.json · Scalar: http://localhost:5209/scalar

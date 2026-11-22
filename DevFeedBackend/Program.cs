@@ -471,3 +471,5 @@ record PostDto(
 }
 
 record DeletePostResponse(string Title, string Description);
+
+public partial class Program;
