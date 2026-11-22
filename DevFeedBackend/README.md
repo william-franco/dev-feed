@@ -2,6 +2,8 @@
 
 Backend para o projeto Dev Feed: autenticação JWT com refresh token, feed público de posts e CRUD protegido.
 
+Execução local com `dotnet run` ou em container via **Kiri** (seção [Run with Kiri (Docker)](#run-with-kiri-docker) abaixo).
+
 ## Libraries
 
 ```

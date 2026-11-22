@@ -43,6 +43,10 @@ A API REST sobe em `http://localhost:5209/api/v1`. O banco é criado/atualizado 
 
 Para migrations, pacotes e documentação interativa (Scalar), consulte [`DevFeedBackend/README.md`](DevFeedBackend/README.md).
 
+#### Backend com Kiri (Docker)
+
+Alternativa ao `dotnet run`: com [Kiri](https://kiri.dev) ativo, em `DevFeedBackend` execute `kiri compose up -d` (API em **http://localhost:5209/api/v1**). Na pasta do monorepo `flutter-apps`: `./flutter-backend-kiri.sh up dev-feed`. Ver [Run with Kiri (Docker)](DevFeedBackend/README.md#run-with-kiri-docker) no README do backend.
+
 ### 2. App Flutter
 
 ```bash
