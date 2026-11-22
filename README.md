@@ -114,6 +114,15 @@ flowchart TD
 5. Edite ou exclua posts autenticado, conforme disponível na UI
 6. Ajuste tema e consulte About em Configurações
 
+## E2E Flutter (Linux)
+
+- **CI:** o job Flutter roda `integration_test` em smoke (`CI_SMOKE`) com `xvfb`, sem subir a API (integração HTTP fica no job `backend-integration` com `dotnet test`).
+- **Local com API:** na pasta `flutter-apps`, suba o backend (`./flutter-backend-kiri.sh up dev-feed` ou `dotnet run` em `DevFeedBackend`) e execute em `dev-feed-app`:
+
+```bash
+flutter test integration_test -d linux
+```
+
 ## Examples of commits
 
 ```
