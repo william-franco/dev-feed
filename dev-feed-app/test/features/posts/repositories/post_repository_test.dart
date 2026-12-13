@@ -5,9 +5,19 @@ import 'package:dev_feed_app/src/features/posts/exceptions/post_exception.dart';
 import 'package:dev_feed_app/src/features/posts/models/post_model.dart';
 import 'package:dev_feed_app/src/features/posts/repositories/post_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mockito/mockito.dart';
+import 'package:mocktail/mocktail.dart';
 
-import '../post_mocks.mocks.dart';
+import 'package:dev_feed_app/src/common/services/connection_service.dart';
+import 'package:dev_feed_app/src/common/services/http_service.dart';
+import 'package:dev_feed_app/src/features/posts/view_models/post_view_model.dart';
+
+class MockConnectionService extends Mock implements ConnectionService {}
+class MockHttpService extends Mock implements HttpService {}
+class MockLocationService extends Mock implements LocationService {}
+class MockPostRepository extends Mock implements PostRepository {}
+class MockPostViewModel extends Mock implements PostViewModel {}
+
+
 
 void main() {
   late MockConnectionService mockConnection;
@@ -24,7 +34,7 @@ void main() {
       httpService: mockHttp,
       locationService: mockLocation,
     );
-    when(mockConnection.isConnected).thenReturn(true);
+    when(() => mockConnection.isConnected).thenReturn(true);
   });
 
   final postJson = {
@@ -38,9 +48,9 @@ void main() {
   };
 
   test('findAllPosts returns list on 200', () async {
-    when(mockConnection.checkConnection()).thenAnswer((_) async {});
+    when(() => mockConnection.checkConnection()).thenAnswer((_) async {});
     when(
-      mockHttp.getData(path: ApiConstant.posts),
+      () => mockHttp.getData(path: ApiConstant.posts),
     ).thenAnswer((_) async => (statusCode: 200, data: [postJson], error: null));
 
     final result = await repository.findAllPosts();
@@ -53,11 +63,11 @@ void main() {
   });
 
   test('createPost sends coordinates from location service', () async {
-    when(mockConnection.checkConnection()).thenAnswer((_) async {});
-    when(mockLocation.getCurrentLocation())
+    when(() => mockConnection.checkConnection()).thenAnswer((_) async {});
+    when(() => mockLocation.getCurrentLocation())
         .thenAnswer((_) async => LocationPosition(latitude: 10, longitude: 20));
     when(
-      mockHttp.postData(path: ApiConstant.posts, body: anyNamed('body')),
+      () => mockHttp.postData(path: ApiConstant.posts, body: any(named: 'body')),
     ).thenAnswer((_) async => (statusCode: 201, data: postJson, error: null));
 
     final result = await repository.createPost(
@@ -66,31 +76,31 @@ void main() {
     );
 
     expect(result, isA<SuccessResult<PostModel, PostException>>());
-    verify(
-      mockHttp.postData(
-        path: ApiConstant.posts,
-        body: argThat(containsPair('latitude', 10.0), named: 'body'),
-      ),
-    ).called(1);
+    final captured = verify(
+      () =>
+          mockHttp.postData(path: ApiConstant.posts, body: captureAny(named: 'body')),
+    ).captured;
+    expect(captured, hasLength(1));
+    final body = captured.single as Map<String, dynamic>;
+    expect(body['latitude'], 10.0);
   });
 
   test('createPost uses 0,0 when location is unavailable', () async {
-    when(mockConnection.checkConnection()).thenAnswer((_) async {});
-    when(mockLocation.getCurrentLocation()).thenAnswer((_) async => null);
+    when(() => mockConnection.checkConnection()).thenAnswer((_) async {});
+    when(() => mockLocation.getCurrentLocation()).thenAnswer((_) async => null);
     when(
-      mockHttp.postData(path: ApiConstant.posts, body: anyNamed('body')),
+      () => mockHttp.postData(path: ApiConstant.posts, body: any(named: 'body')),
     ).thenAnswer((_) async => (statusCode: 201, data: postJson, error: null));
 
     await repository.createPost(title: 'Title', content: 'Content body here');
 
-    verify(
-      mockHttp.postData(
-        path: ApiConstant.posts,
-        body: argThat(
-          allOf(containsPair('latitude', 0.0), containsPair('longitude', 0.0)),
-          named: 'body',
-        ),
-      ),
-    ).called(1);
+    final captured = verify(
+      () =>
+          mockHttp.postData(path: ApiConstant.posts, body: captureAny(named: 'body')),
+    ).captured;
+    expect(captured, hasLength(1));
+    final body = captured.single as Map<String, dynamic>;
+    expect(body['latitude'], 0.0);
+    expect(body['longitude'], 0.0);
   });
 }

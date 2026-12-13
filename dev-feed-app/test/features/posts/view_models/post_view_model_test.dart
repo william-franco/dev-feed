@@ -5,9 +5,20 @@ import 'package:dev_feed_app/src/features/posts/models/author_model.dart';
 import 'package:dev_feed_app/src/features/posts/models/post_model.dart';
 import 'package:dev_feed_app/src/features/posts/view_models/post_view_model.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mockito/mockito.dart';
+import 'package:mocktail/mocktail.dart';
 
-import '../post_mocks.mocks.dart';
+import 'package:dev_feed_app/src/common/services/connection_service.dart';
+import 'package:dev_feed_app/src/common/services/http_service.dart';
+import 'package:dev_feed_app/src/common/services/location_service.dart';
+import 'package:dev_feed_app/src/features/posts/repositories/post_repository.dart';
+
+class MockConnectionService extends Mock implements ConnectionService {}
+class MockHttpService extends Mock implements HttpService {}
+class MockLocationService extends Mock implements LocationService {}
+class MockPostRepository extends Mock implements PostRepository {}
+class MockPostViewModel extends Mock implements PostViewModel {}
+
+
 
 void main() {
   late MockPostRepository mockRepository;
@@ -28,10 +39,10 @@ void main() {
   );
 
   setUpAll(() {
-    provideDummy<ResultPattern<List<PostModel>, PostException>>(
+    registerFallbackValue(
       ErrorResult(error: PostException('dummy')),
     );
-    provideDummy<ResultPattern<PostModel, PostException>>(
+    registerFallbackValue(
       ErrorResult(error: PostException('dummy')),
     );
   });
@@ -50,7 +61,7 @@ void main() {
   });
 
   test('getAllPosts success', () async {
-    when(mockRepository.findAllPosts())
+    when(() => mockRepository.findAllPosts())
         .thenAnswer((_) async => SuccessResult(value: [samplePost]));
 
     await viewModel.getAllPosts();
@@ -63,16 +74,16 @@ void main() {
 
   test('createPost refreshes list on success', () async {
     when(
-      mockRepository.createPost(
-        title: anyNamed('title'),
-        content: anyNamed('content'),
+      () => mockRepository.createPost(
+        title: any(named: 'title'),
+        content: any(named: 'content'),
       ),
     ).thenAnswer((_) async => SuccessResult(value: samplePost));
-    when(mockRepository.findAllPosts())
+    when(() => mockRepository.findAllPosts())
         .thenAnswer((_) async => SuccessResult(value: [samplePost]));
 
     await viewModel.createPost(title: 'T', content: 'Content long enough');
 
-    verify(mockRepository.findAllPosts()).called(1);
+    verify(() => mockRepository.findAllPosts()).called(1);
   });
 }
