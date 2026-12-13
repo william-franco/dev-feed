@@ -1,0 +1,374 @@
+basePath: /
+definitions:
+  github_com_william-franco_dev-feed-backend_internal_httputil.ErrorBody:
+    properties:
+      message:
+        type: string
+    type: object
+  github_com_william-franco_dev-feed-backend_internal_model.AuthResponse:
+    properties:
+      accessToken:
+        type: string
+      refreshToken:
+        type: string
+      user:
+        $ref: '#/definitions/github_com_william-franco_dev-feed-backend_internal_model.User'
+    type: object
+  github_com_william-franco_dev-feed-backend_internal_model.DeletePostResponse:
+    properties:
+      description:
+        type: string
+      title:
+        type: string
+    type: object
+  github_com_william-franco_dev-feed-backend_internal_model.Post:
+    properties:
+      author:
+        $ref: '#/definitions/github_com_william-franco_dev-feed-backend_internal_model.PostAuthor'
+      content:
+        type: string
+      createdAt:
+        type: string
+      id:
+        type: integer
+      latitude:
+        type: number
+      longitude:
+        type: number
+      title:
+        type: string
+    type: object
+  github_com_william-franco_dev-feed-backend_internal_model.PostAuthor:
+    properties:
+      authorId:
+        type: integer
+      email:
+        type: string
+      name:
+        type: string
+    type: object
+  github_com_william-franco_dev-feed-backend_internal_model.TokenResponse:
+    properties:
+      accessToken:
+        type: string
+      refreshToken:
+        type: string
+    type: object
+  github_com_william-franco_dev-feed-backend_internal_model.User:
+    properties:
+      createdAt:
+        type: string
+      email:
+        type: string
+      id:
+        type: integer
+      name:
+        type: string
+    type: object
+  internal_handler.loginRequest:
+    properties:
+      email:
+        type: string
+      password:
+        type: string
+    type: object
+  internal_handler.postRequest:
+    properties:
+      content:
+        type: string
+      latitude:
+        type: number
+      longitude:
+        type: number
+      title:
+        type: string
+    type: object
+  internal_handler.postUpdateRequest:
+    properties:
+      content:
+        type: string
+      latitude:
+        type: number
+      longitude:
+        type: number
+      title:
+        type: string
+    type: object
+  internal_handler.refreshRequest:
+    properties:
+      refreshToken:
+        type: string
+    type: object
+  internal_handler.registerRequest:
+    properties:
+      email:
+        type: string
+      name:
+        type: string
+      password:
+        type: string
+    type: object
+info:
+  contact: {}
+  description: Backend Go do Dev Feed (paridade com DevFeedBackend .NET).
+  title: Dev Feed API
+  version: "1.0"
+paths:
+  /api/v1/auth/login:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Credenciais
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_handler.loginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_william-franco_dev-feed-backend_internal_model.AuthResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_william-franco_dev-feed-backend_internal_httputil.ErrorBody'
+        "401":
+          description: Unauthorized
+      summary: Autentica e retorna tokens
+      tags:
+      - Auth
+  /api/v1/auth/logout:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Refresh token
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_handler.refreshRequest'
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_william-franco_dev-feed-backend_internal_httputil.ErrorBody'
+      summary: Revoga o refresh token
+      tags:
+      - Auth
+  /api/v1/auth/me:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_william-franco_dev-feed-backend_internal_model.User'
+        "401":
+          description: Unauthorized
+      security:
+      - BearerAuth: []
+      summary: Perfil do usuário autenticado
+      tags:
+      - Auth
+  /api/v1/auth/refresh:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Refresh token
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_handler.refreshRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_william-franco_dev-feed-backend_internal_model.TokenResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_william-franco_dev-feed-backend_internal_httputil.ErrorBody'
+        "401":
+          description: Unauthorized
+      summary: Rotaciona o refresh token
+      tags:
+      - Auth
+  /api/v1/auth/register:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Dados do usuário
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_handler.registerRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_william-franco_dev-feed-backend_internal_model.AuthResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_william-franco_dev-feed-backend_internal_httputil.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_william-franco_dev-feed-backend_internal_httputil.ErrorBody'
+      summary: Cria conta e retorna tokens
+      tags:
+      - Auth
+  /api/v1/posts:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/github_com_william-franco_dev-feed-backend_internal_model.Post'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/github_com_william-franco_dev-feed-backend_internal_httputil.ErrorBody'
+      summary: Lista posts (público)
+      tags:
+      - Posts
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Post
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_handler.postRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/github_com_william-franco_dev-feed-backend_internal_model.Post'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_william-franco_dev-feed-backend_internal_httputil.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Cria um post
+      tags:
+      - Posts
+  /api/v1/posts/{id}:
+    delete:
+      parameters:
+      - description: ID do post
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_william-franco_dev-feed-backend_internal_model.DeletePostResponse'
+        "403":
+          description: Forbidden
+        "404":
+          description: Not Found
+      security:
+      - BearerAuth: []
+      summary: Remove um post do próprio usuário
+      tags:
+      - Posts
+    get:
+      parameters:
+      - description: ID do post
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_william-franco_dev-feed-backend_internal_model.Post'
+        "404":
+          description: Not Found
+      summary: Detalhe de um post (público)
+      tags:
+      - Posts
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID do post
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Alterações
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_handler.postUpdateRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_william-franco_dev-feed-backend_internal_model.Post'
+        "403":
+          description: Forbidden
+        "404":
+          description: Not Found
+      security:
+      - BearerAuth: []
+      summary: Atualiza um post do próprio usuário
+      tags:
+      - Posts
+  /health:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Health check
+      tags:
+      - Health
+securityDefinitions:
+  BearerAuth:
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"
