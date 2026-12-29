@@ -6,7 +6,7 @@ Feed de posts full-stack para o usuário final: cadastro, login, feed público e
 
 | Camada | Tecnologia | Descrição |
 |--------|------------|-----------|
-| App | Flutter 3.13+ | Login, feed, criar/editar/excluir posts, configurações |
+| App | Dart SDK ^3.14.4 | Login, feed, criar/editar/excluir posts, configurações |
 | API | .NET 10 Minimal API | REST com JWT, posts públicos e protegidos |
 | Banco | SQLite + EF Core | Migrations automáticas na subida; arquivo `dev_feed.db` |
 
@@ -28,7 +28,7 @@ Documentação complementar:
 ## Pré-requisitos
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download)
-- [Flutter 3.13+](https://flutter.dev/docs/get-started/install)
+- [Dart SDK ^3.14.4](https://dart.dev/get-dart) (via [Flutter SDK](https://flutter.dev/docs/get-started/install))
 
 ## Quick start
 

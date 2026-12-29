@@ -12,12 +12,14 @@ import 'package:dev_feed_app/src/common/services/http_service.dart';
 import 'package:dev_feed_app/src/features/posts/view_models/post_view_model.dart';
 
 class MockConnectionService extends Mock implements ConnectionService {}
+
 class MockHttpService extends Mock implements HttpService {}
+
 class MockLocationService extends Mock implements LocationService {}
+
 class MockPostRepository extends Mock implements PostRepository {}
+
 class MockPostViewModel extends Mock implements PostViewModel {}
-
-
 
 void main() {
   late MockConnectionService mockConnection;
@@ -67,7 +69,10 @@ void main() {
     when(() => mockLocation.getCurrentLocation())
         .thenAnswer((_) async => LocationPosition(latitude: 10, longitude: 20));
     when(
-      () => mockHttp.postData(path: ApiConstant.posts, body: any(named: 'body')),
+      () => mockHttp.postData(
+        path: ApiConstant.posts,
+        body: any(named: 'body'),
+      ),
     ).thenAnswer((_) async => (statusCode: 201, data: postJson, error: null));
 
     final result = await repository.createPost(
@@ -77,8 +82,10 @@ void main() {
 
     expect(result, isA<SuccessResult<PostModel, PostException>>());
     final captured = verify(
-      () =>
-          mockHttp.postData(path: ApiConstant.posts, body: captureAny(named: 'body')),
+      () => mockHttp.postData(
+        path: ApiConstant.posts,
+        body: captureAny(named: 'body'),
+      ),
     ).captured;
     expect(captured, hasLength(1));
     final body = captured.single as Map<String, dynamic>;
@@ -89,14 +96,19 @@ void main() {
     when(() => mockConnection.checkConnection()).thenAnswer((_) async {});
     when(() => mockLocation.getCurrentLocation()).thenAnswer((_) async => null);
     when(
-      () => mockHttp.postData(path: ApiConstant.posts, body: any(named: 'body')),
+      () => mockHttp.postData(
+        path: ApiConstant.posts,
+        body: any(named: 'body'),
+      ),
     ).thenAnswer((_) async => (statusCode: 201, data: postJson, error: null));
 
     await repository.createPost(title: 'Title', content: 'Content body here');
 
     final captured = verify(
-      () =>
-          mockHttp.postData(path: ApiConstant.posts, body: captureAny(named: 'body')),
+      () => mockHttp.postData(
+        path: ApiConstant.posts,
+        body: captureAny(named: 'body'),
+      ),
     ).captured;
     expect(captured, hasLength(1));
     final body = captured.single as Map<String, dynamic>;

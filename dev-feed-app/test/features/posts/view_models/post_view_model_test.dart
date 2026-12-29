@@ -13,12 +13,14 @@ import 'package:dev_feed_app/src/common/services/location_service.dart';
 import 'package:dev_feed_app/src/features/posts/repositories/post_repository.dart';
 
 class MockConnectionService extends Mock implements ConnectionService {}
+
 class MockHttpService extends Mock implements HttpService {}
+
 class MockLocationService extends Mock implements LocationService {}
+
 class MockPostRepository extends Mock implements PostRepository {}
+
 class MockPostViewModel extends Mock implements PostViewModel {}
-
-
 
 void main() {
   late MockPostRepository mockRepository;
@@ -39,12 +41,8 @@ void main() {
   );
 
   setUpAll(() {
-    registerFallbackValue(
-      ErrorResult(error: PostException('dummy')),
-    );
-    registerFallbackValue(
-      ErrorResult(error: PostException('dummy')),
-    );
+    registerFallbackValue(ErrorResult(error: PostException('dummy')));
+    registerFallbackValue(ErrorResult(error: PostException('dummy')));
   });
 
   setUp(() {
